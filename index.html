@@ -1,0 +1,367 @@
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MiniVerse" />
+  <title>Jubayer's MiniVerse | হ্যান্ডমেড মিনিয়েচার বিজনেস ম্যানেজার</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Dynamic PWA Manifest & Apple Touch Icon Injection -->
+  <script>
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4f46e5"/>
+            <stop offset="100%" stop-color="#312e81"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+        <path d="M256 108L116 226h42v154h196V226h42L256 108z" fill="#fbbf24"/>
+        <rect x="216" y="274" width="80" height="106" rx="10" fill="#1e1b4b"/>
+        <circle cx="386" cy="134" r="64" fill="#10b981"/>
+        <text x="386" y="150" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle">JM</text>
+      </svg>`;
+      const iconDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      appleLink.href = iconDataUri;
+      document.head.appendChild(appleLink);
+
+      const manifestObj = {
+        name: "Jubayer's MiniVerse",
+        short_name: "MiniVerse",
+        description: "Handmade Miniature Craft Business & Carton Memo Manager",
+        start_url: "./",
+        display: "standalone",
+        orientation: "portrait",
+        theme_color: "#4f46e5",
+        background_color: "#f8fafc",
+        icons: [
+          { src: iconDataUri, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconDataUri, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+      document.head.appendChild(manifestLink);
+    })();
+  </script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Hind Siliguri"', 'sans-serif'],
+            bengali: ['"Hind Siliguri"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-animate {
+      animation: toastPop 0.22s ease-out forwards;
+    }
+
+    /* STRICT PRINT MEDIA RULES: ONLY PRINT CLEAN CARTON MEMO */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #memoModal, #memoPrintSheet, #memoPrintSheet * {
+        visibility: visible !important;
+      }
+      #memoModal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+        z-index: 999999 !important;
+      }
+      #memoModalCard {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #memoPrintSheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        border: 2px solid #0f172a !important;
+        border-radius: 0 !important;
+        padding: 10mm !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      @page {
+        margin: 8mm;
+        size: auto;
+      }
+    }
+  </style>
+</head>
+<body class="md:pb-10">
+
+  <!-- ========================================================= -->
+  <!-- TOP APP HEADER                                            -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 flex items-center justify-center text-amber-300 shadow-md shadow-indigo-600/20 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight truncate">
+            Jubayer's <span class="text-indigo-600">MiniVerse</span>
+          </h1>
+          <p class="text-[11px] text-slate-500 font-medium truncate">হ্যান্ডমেড মিনিয়েচার ক্রাফট বিজনেস</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="desk-nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition">
+          ড্যাশবোর্ড
+        </button>
+        <button type="button" onclick="switchTab('products')" data-nav="products" class="desk-nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition">
+          প্রোডাক্ট ও খরচ
+        </button>
+        <button type="button" onclick="switchTab('materials')" data-nav="materials" class="desk-nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition">
+          কাঁচামাল ও রেসিপি
+        </button>
+        <button type="button" onclick="switchTab('sales')" data-nav="sales" class="desk-nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition">
+          বিক্রি ও মেমো
+        </button>
+      </nav>
+
+      <!-- Top Right Action Buttons: Install PWA + Backup -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="headerInstallBtn" onclick="openInstallModal()" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden sm:inline">অ্যাপ ইনস্টল</span>
+          <span class="sm:hidden">Install</span>
+        </button>
+
+        <button type="button" onclick="openBackupModal()" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-bold transition">
+          <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>ব্যাকআপ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APP VIEWPORT                                         -->
+  <!-- ========================================================= -->
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-4 sm:pt-6 space-y-5 no-print">
+
+    <!-- ======================================================= -->
+    <!-- TAB 1: DASHBOARD (ড্যাশবোর্ড ও সারসংক্ষেপ)              -->
+    <!-- ======================================================= -->
+    <section id="view-dashboard" class="app-view space-y-5">
+      <!-- Period Filter Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">ব্যবসার সারসংক্ষেপ <span class="text-xs font-semibold text-slate-400">(Dashboard)</span></h2>
+          <p class="text-xs text-slate-500">আপনার মিনিয়েচার ব্যবসার রিয়েল-টাইম আয়, ব্যয় ও লাভের হিসাব</p>
+        </div>
+
+        <div class="flex items-center bg-white border border-slate-200 p-1 rounded-xl shadow-sm overflow-x-auto no-scrollbar">
+          <button type="button" onclick="setDashboardFilter('today')" data-dfilter="today" class="dash-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">আজ (Today)</button>
+          <button type="button" onclick="setDashboardFilter('week')" data-dfilter="week" class="dash-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">এই সপ্তাহ</button>
+          <button type="button" onclick="setDashboardFilter('month')" data-dfilter="month" class="dash-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">এই মাস</button>
+          <button type="button" onclick="setDashboardFilter('all')" data-dfilter="all" class="dash-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">সব সময় (All)</button>
+        </div>
+      </div>
+
+      <!-- 5 KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <!-- Total Sales Revenue -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">মোট বিক্রি (Sales)</span>
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-extrabold">৳</span>
+          </div>
+          <div id="kpi-sales" class="text-xl sm:text-2xl font-extrabold text-slate-900">৳ ০</div>
+          <div id="kpi-pieces" class="text-[11px] font-semibold text-indigo-600 mt-1">মোট: ০ পিস</div>
+        </div>
+
+        <!-- Total Net Profit -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">মোট নিট লাভ</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-extrabold">↑</span>
+          </div>
+          <div id="kpi-profit" class="text-xl sm:text-2xl font-extrabold text-emerald-600">৳ ০</div>
+          <div class="text-[11px] text-slate-400 mt-1">Net Profit</div>
+        </div>
+
+        <!-- Total Raw Material Expense -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">মোট কাঁচামাল খরচ</span>
+            <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-extrabold">↓</span>
+          </div>
+          <div id="kpi-expense" class="text-xl sm:text-2xl font-extrabold text-rose-600">৳ ০</div>
+          <div class="text-[11px] text-slate-400 mt-1">Material Purchases</div>
+        </div>
+
+        <!-- Total Customer Due -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">মোট বাকি পাওনা</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-extrabold">!</span>
+          </div>
+          <div id="kpi-due" class="text-xl sm:text-2xl font-extrabold text-amber-600">৳ ০</div>
+          <div id="kpi-due-count" class="text-[11px] text-slate-500 mt-1 font-medium">০ টি বাকি অর্ডার</div>
+        </div>
+
+        <!-- Current Cash Balance -->
+        <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-slate-900 to-indigo-950 p-4 rounded-2xl text-white shadow-md">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-300">বর্তমান ক্যাশ ব্যালেন্স</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center text-xs font-extrabold">৳</span>
+          </div>
+          <div id="kpi-cash" class="text-xl sm:text-2xl font-extrabold text-amber-400">৳ ০</div>
+          <div class="text-[11px] text-slate-300 mt-1">জমা টাকা − কাঁচামাল খরচ</div>
+        </div>
+      </div>
+
+      <!-- Retail vs Wholesale Comparison -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-800">খুচরা বনাম পাইকারি বিক্রি (Retail vs Wholesale)</h3>
+          <span id="rv-ratio-text" class="text-xs font-bold text-slate-500">০% খুচরা • ০% পাইকারি</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Retail -->
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-full">খুচরা বিক্রি (Retail)</span>
+              <span id="dash-retail-pcs" class="text-sm font-extrabold text-amber-950">০ পিস</span>
+            </div>
+            <div id="dash-retail-amt" class="text-2xl font-extrabold text-slate-900 mt-2">৳ ০</div>
+            <div class="w-full bg-amber-200/60 h-2 rounded-full mt-3 overflow-hidden">
+              <div id="dash-retail-bar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Wholesale -->
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-indigo-900 bg-indigo-200/70 px-2.5 py-0.5 rounded-full">পাইকারি বিক্রি (Wholesale)</span>
+              <span id="dash-wholesale-pcs" class="text-sm font-extrabold text-indigo-950">০ পিস</span>
+            </div>
+            <div id="dash-wholesale-amt" class="text-2xl font-extrabold text-slate-900 mt-2">৳ ০</div>
+            <div class="w-full bg-indigo-200/60 h-2 rounded-full mt-3 overflow-hidden">
+              <div id="dash-wholesale-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions & Recent Orders + Due Alerts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Quick Shortcuts -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-800 mb-2">দ্রুত কাজ (Quick Shortcuts)</h3>
+          <button type="button" onclick="switchTab('sales')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition active:scale-[0.99]">
+            <span>+ নতুন বিক্রি এন্ট্রি ও মেমো</span>
+            <span>→</span>
+          </button>
+          <button type="button" onclick="switchTab('products'); toggleProductForm(true);" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs transition active:scale-[0.99]">
+            <span>+ নতুন প্রোডাক্ট ও খরচ হিসাব</span>
+            <span>→</span>
+          </button>
+          <button type="button" onclick="switchTab('materials')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition active:scale-[0.99]">
+            <span>+ কাঁচামাল দর ও ক্রয় খাতা</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <!-- Recent Sales & Due Collection List -->
+        <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-800">সাম্প্রতিক বিক্রি ও বাকি পাওনা (Recent Orders)</h3>
+            <button type="button" onclick="switchTab('sales')" class="text-xs font-bold text-indigo-600 hover:underline">সব দেখুন →</button>
+          </div>
+          <div id="dash-recent-list" class="divide-y divide-slate-100">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 2: PRODUCTS & COST CALCULATOR (প্রোডাক্ট ও খরচ)     -->
+    <!-- ======================================================= -->
+    <section id="view-products" class="app-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">প্রোডাক্ট ও খরচ ক্যালকুলেটর <span class="text-xs font-semibold text-slate-400">(Products & Costing)</span></h2>
+          <p class="text-xs text-slate-500">ছবিসহ প্রোডাক্ট তৈরি করুন, বোর্ডের মাপ (Inch/CM) ও মিনি বই যোগ করে খরচ বের করুন</p>
+        </div>
+        <button type="button" onclick="toggleProductForm()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+          <span>+ নতুন প্রোডাক্ট যোগ করুন</span>
+        </button>
+      </div>
+
+      <!-- NEW / EDIT PRODUCT FORM CARD -->
+      <div id="product-form-card" class="hidden bg-white p-4 sm:p-5 rounded-2xl border-2 border-indigo-500/30 shadow-md space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 id="prod-form-heading" class="text-base font-extrabold text-slate-900">নতুন মিনিয়েচার প্রোডাক্ট তৈরি করুন</h3>
+          <button type="button" onclick="resetProductForm(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">✕ বন্ধ করুন</button>
+        </div>
+
+        <input ty
